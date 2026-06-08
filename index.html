@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXE ATELIER</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#fff;
+  color:#111;
+}
+
+/* HEADER */
+header{
+  position:sticky;
+  top:0;
+  background:#fff;
+  border-bottom:1px solid #eee;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 25px;
+  z-index:10;
+}
+
+.logo{
+  font-size:20px;
+  letter-spacing:3px;
+  font-weight:300;
+}
+
+nav a{
+  margin:0 10px;
+  text-decoration:none;
+  color:#111;
+  font-size:12px;
+}
+
+/* HERO */
+.hero{
+  height:80vh;
+  background:url('https://images.unsplash.com/photo-1520975922284-7e0c7f0d3b2c') center/cover;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  color:white;
+  text-align:center;
+}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+}
+
+.hero-content{
+  position:relative;
+}
+
+.hero h1{
+  font-size:48px;
+  letter-spacing:5px;
+  font-weight:300;
+}
+
+.btn{
+  margin-top:15px;
+  padding:10px 20px;
+  border:1px solid white;
+  background:transparent;
+  color:white;
+  cursor:pointer;
+  letter-spacing:2px;
+}
+
+/* PRODUCTS */
+.section-title{
+  text-align:center;
+  padding:40px 0 10px;
+  letter-spacing:3px;
+}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:25px;
+  padding:30px;
+}
+
+.card{
+  text-align:center;
+}
+
+.card img{
+  width:100%;
+  height:320px;
+  object-fit:cover;
+}
+
+.card h3{
+  font-weight:300;
+  letter-spacing:1px;
+}
+
+.price{
+  color:#555;
+  font-size:13px;
+}
+
+/* CART */
+.cart{
+  position:fixed;
+  right:20px;
+  top:80px;
+  width:260px;
+  background:#fff;
+  border:1px solid #eee;
+  padding:15px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+.cart h3{
+  margin-top:0;
+  font-weight:300;
+}
+
+.cart-item{
+  font-size:13px;
+  margin:8px 0;
+  display:flex;
+  justify-content:space-between;
+}
+
+.cart button{
+  margin-top:10px;
+  width:100%;
+  padding:8px;
+  border:none;
+  background:black;
+  color:white;
+  cursor:pointer;
+}
+
+/* CONTACT */
+.contact{
+  text-align:center;
+  padding:30px;
+}
+
+.contact a{
+  display:inline-block;
+  margin:5px;
+  text-decoration:none;
+  color:white;
+  background:black;
+  padding:8px 12px;
+  font-size:12px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .cart{
+    position:static;
+    width:90%;
+    margin:20px auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">LUXE ATELIER</div>
+  <nav>
+    <a href="#">NEW</a>
+    <a href="#shop">SHOP</a>
+    <a href="#contact">CONTACT</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="overlay"></div>
+  <div class="hero-content">
+    <h1>NEW COLLECTION</h1>
+    <button class="btn" onclick="scrollToShop()">SHOP NOW</button>
+  </div>
+</section>
+
+<h2 class="section-title" id="shop">BESTSELLERS</h2>
+
+<section class="products">
+
+  <div class="card">
+    <img src="https://images.unsplash.com/photo-1520975682031-a3f7d7d8a6a3">
+    <h3>BLACK DRESS</h3>
+    <div class="price">890 грн</div>
+    <button onclick="add('Black Dress', 890)">Додати</button>
+  </div>
+
+  <div class="card">
+    <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f">
+    <h3>CLASSIC HEELS</h3>
+    <div class="price">990 грн</div>
+    <button onclick="add('Heels', 990)">Додати</button>
+  </div>
+
+  <div class="card">
+    <img src="https://images.unsplash.com/photo-1521335629791-ce4aec67dd49">
+    <h3>WHITE SET</h3>
+    <div class="price">1290 грн</div>
+    <button onclick="add('White Set', 1290)">Додати</button>
+  </div>
+
+</section>
+
+<!-- CART -->
+<div class="cart">
+  <h3>🛒 Кошик</h3>
+  <div id="cartItems"></div>
+  <p><b>Разом:</b> <span id="total">0</span> грн</p>
+  <button onclick="checkout()">Оформити</button>
+</div>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <h3>CONTACT</h3>
+  <a href="https://instagram.com" target="_blank">Instagram</a>
+  <a href="https://t.me/" target="_blank">Telegram</a>
+</section>
+
+<footer style="text-align:center;padding:20px;color:#777;font-size:12px;">
+  © 2026 LUXE ATELIER
+</footer>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function add(name, price){
+  cart.push({name, price});
+  save();
+  render();
+}
+
+function render(){
+  let box = document.getElementById("cartItems");
+  box.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, i)=>{
+    total += item.price;
+    box.innerHTML += `
+      <div class="cart-item">
+        ${item.name} - ${item.price} грн
+        <span onclick="removeItem(${i})" style="cursor:pointer;">❌</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+function removeItem(i){
+  cart.splice(i,1);
+  save();
+  render();
+}
+
+function save(){
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function checkout(){
+  if(cart.length === 0){
+    alert("Кошик порожній");
+    return;
+  }
+
+  let sum = cart.reduce((a,b)=>a+b.price,0);
+
+  alert("Замовлення оформлено! Сума: " + sum + " грн\n(тут можна підключити оплату Monobank/LiqPay)");
+  cart = [];
+  save();
+  render();
+}
+
+function scrollToShop(){
+  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+}
+
+render();
+</script>
+
+</body>
+</html>
